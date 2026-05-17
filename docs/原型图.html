@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GeekSpace Agent OS - 墨黑极客美化版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        geek: {
+                            bg: '#080c0a',       // 极深墨润暗黑底色
+                            card: '#0f1412',     // 碳墨绿面板底色
+                            border: '#16221b',   // 幽墨绿深边框
+                            lightBorder: '#23352b', // 浅墨高光聚焦线
+                            text: '#b2c0b6',     // 护眼淡青墨绿代码字
+                            muted: '#596b60',    // 注释苔藓冷灰字
+                            primary: '#52af77',  // 核心函数墨绿/翡翠绿
+                            success: '#a3e277',  // 编译通过嫩绿
+                            warning: '#e5ad53',  // 警告琥珀橙
+                            danger: '#e8626c'    // 报错珊瑚红
+                        }
+                    },
+                    animation: { 'marquee': 'marquee 25s linear infinite' },
+                    keyframes: { marquee: { '0%': { transform: 'translateX(0%)' }, '100%': { transform: 'translateX(-50%)' } } }
+                }
+            }
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* 程序员高质感代码面板 */
+        .panel-box {
+            background: #0f1412;
+            border: 1px solid #16221b;
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.02);
+        }
+
+        .left-container-box {
+            border: 1px solid #16221b;
+            background: #0c110f;
+            box-shadow: 5px 0 25px rgba(0, 0, 0, 0.7);
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, padding 0.3s ease;
+        }
+
+        .marquee-mask {
+            mask-image: linear-gradient(to right, transparent, white 8%, white 92%, transparent);
+            -webkit-mask-image: linear-gradient(to right, transparent, white 8%, white 92%, transparent);
+        }
+
+        #bookshelf-panel,
+        #knowledge-panel {
+            transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        #file-folder-sidebar,
+        #terminal-panel {
+            transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease;
+        }
+
+        .reading-mode-content {
+            font-family: "Fira Code", "Consolas", "Source Han Serif SC", serif;
+            font-size: 17px;
+            line-height: 2.0;
+            color: #b2c0b6;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .text-gradient-todo {
+            background: linear-gradient(135deg, #52af77, #76ce93);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-rss {
+            background: linear-gradient(135deg, #52af77, #86dfaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-knowledge {
+            background: linear-gradient(135deg, #e5ad53, #c5933a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-shelf {
+            background: linear-gradient(135deg, #a78bfa, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-gradient-marquee {
+            background: linear-gradient(90deg, #52af77, #a3e277, #b2c0b6, #52af77);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .main-resizer-h {
+            width: 7px;
+            background: linear-gradient(to bottom, #080c0a, #16221b, #080c0a);
+            border-right: 1px solid #16221b;
+            cursor: col-resize;
+            transition: all 0.2s;
+            z-index: 50;
+            position: relative;
+        }
+
+        .main-resizer-h:hover,
+        .main-resizer-h.active {
+            background: #52af77;
+            box-shadow: 0 0 10px rgba(82, 175, 119, 0.6);
+        }
+
+        .desktop-separator {
+            width: 7px;
+            background: linear-gradient(to bottom, #080c0a, #16221b, #080c0a);
+            border-left: 1px solid #16221b;
+            border-right: 1px solid #0f1412;
+            cursor: col-resize;
+            transition: all 0.2s;
+            z-index: 50;
+        }
+
+        .desktop-separator:hover,
+        .desktop-separator.active {
+            background: #52af77;
+            box-shadow: 0 0 10px rgba(82, 175, 119, 0.6);
+        }
+
+        .ear-button {
+            width: 16px;
+            height: 46px;
+            background: #0f1412;
+            border: 1px solid #16221b;
+            color: #596b60;
+            font-size: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ear-button:hover {
+            color: #52af77;
+            background: #16221b;
+            border-color: #52af77;
+        }
+
+        .resizer-v {
+            height: 6px;
+            cursor: row-resize;
+            background: #16221b;
+            border-top: 1px solid #23352b;
+            transition: background 0.2s;
+            z-index: 50;
+        }
+
+        .resizer-v:hover,
+        .resizer-v.active {
+            background: #52af77;
+            box-shadow: 0 0 10px rgba(82, 175, 119, 0.4);
+        }
+
+        @keyframes save-flash {
+            0% {
+                color: #52af77;
+            }
+
+            50% {
+                color: #a3e277;
+            }
+
+            100% {
+                color: #52af77;
+            }
+        }
+
+        .save-active {
+            animation: save-flash 0.5s ease;
+        }
+
+        /* 独立置顶贴纸高级层级架构样式 */
+        .desktop-sticker {
+            position: absolute;
+            width: 220px;
+            min-height: 140px;
+            background: #131b18;
+            border: 1px solid #52af77;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+            z-index: 999;
+            cursor: move;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-geek-bg text-geek-text font-sans h-screen flex flex-col p-3 select-none overflow-hidden antialiased relative"
+    onmousemove="handleGlobalMouseMove(event)" onmouseup="handleGlobalMouseUp()">
+
+    <div id="sticker-canvas" class="absolute inset-0 pointer-events-none z-[999]"></div>
+
+    <header class="panel-box rounded-xl p-2 mb-3 flex items-center justify-between">
+        <div
+            class="relative flex flex-1 items-center bg-[#0c110f] border border-geek-border rounded-lg h-9 overflow-hidden pr-2 marquee-mask shadow-inner">
+            <div
+                class="absolute left-0 z-10 bg-gradient-to-r from-emerald-700 to-teal-700 text-white font-mono font-bold text-xs px-3.5 py-1.5 rounded-l-md border-r border-geek-border tracking-wider shadow-sm flex items-center h-full">
+                <i class="fas fa-code-branch mr-1.5 animate-pulse text-emerald-300"></i> LIVE DEPLOY
+            </div>
+            <div id="todo-marquee"
+                class="flex space-x-16 animate-marquee whitespace-nowrap pl-28 text-sm font-mono font-bold tracking-wide text-gradient-marquee">
+                <span>[System OS] 核心矩阵组件载入成功，各项量化指标监控就绪。</span>
+                <span>[Status] 终端沙盒 subshell 连接畅通，环境自适应刷新中。</span>
+            </div>
+        </div>
+        <div class="flex items-center space-x-4 pl-4 font-mono text-geek-muted text-xs">
+            <span class="bg-[#16221b] px-2 py-0.5 rounded border border-geek-lightBorder text-emerald-400">DEV OS
+                V4.0</span>
+            <span class="text-emerald-500 animate-ping">●</span>
+            <span class="text-emerald-500 font-bold">STABLE</span>
+        </div>
+    </header>
+
+    <div class="flex flex-1 space-x-0 h-[calc(100vh-70px)] overflow-hidden">
+
+        <aside id="main-sidebar"
+            class="flex flex-col h-full left-container-box rounded-xl p-3.5 space-y-4 flex-shrink-0"
+            style="width: 310px; opacity: 1;">
+            <div class="flex flex-col h-full space-y-4 w-[282px]">
+
+                <section class="flex-1 flex flex-col overflow-hidden">
+                    <div class="flex justify-between items-center mb-2.5">
+                        <h2 class="text-sm font-bold font-mono tracking-wider flex items-center">
+                            <i class="fas fa-terminal mr-2 text-emerald-500 text-base"></i>
+                            <span class="text-gradient-todo">ToDo</span>
+                        </h2>
+                        <button onclick="resetTodoStatus()"
+                            class="text-xs font-mono text-geek-muted hover:text-emerald-400 transition">重置</button>
+                    </div>
+                    <div class="flex mb-2.5 shadow-sm">
+                        <input id="todo-input" type="text" placeholder="输入待办 Flag 或下个核心情节..."
+                            class="flex-1 bg-[#0f1412] border border-geek-border rounded-l-md px-3 py-1.5 text-sm font-mono focus:outline-none focus:border-emerald-600 text-white placeholder-geek-muted">
+                        <button onclick="addTodo()"
+                            class="bg-emerald-700 hover:bg-emerald-600 text-white px-3.5 rounded-r-md transition flex items-center"><i
+                                class="fas fa-plus text-xs"></i></button>
+                    </div>
+                    <div id="todo-list" class="space-y-2 text-[13px] font-mono overflow-y-auto no-scrollbar flex-1">
+                    </div>
+                </section>
+
+                <div class="border-t border-geek-border/60 my-0.5"></div>
+
+                <section class="flex-1 flex flex-col overflow-hidden">
+                    <div class="flex justify-between items-center mb-2.5">
+                        <h2 class="text-sm font-bold font-mono tracking-wider flex items-center">
+                            <i class="fas fa-sticky-note mr-2 text-emerald-500 text-base"></i>
+                            <span class="text-gradient-rss">便签</span>
+                        </h2>
+                        <button onclick="resetNoteStatus()"
+                            class="text-xs font-mono text-geek-muted hover:text-emerald-400 transition">重置</button>
+                    </div>
+                    <div class="flex mb-2.5 shadow-sm">
+                        <input id="note-input" type="text" placeholder="记录瞬时灵感、暂存逻辑树断点..."
+                            class="flex-1 bg-[#0f1412] border border-geek-border rounded-l-md px-3 py-1.5 text-sm font-mono focus:outline-none focus:border-emerald-600 text-white placeholder-geek-muted">
+                        <button onclick="addNote()"
+                            class="bg-emerald-700 hover:bg-emerald-600 text-white px-3.5 rounded-r-md transition flex items-center"><i
+                                class="fas fa-plus text-xs"></i></button>
+                    </div>
+                    <div id="note-list" class="space-y-2 text-[13px] font-mono overflow-y-auto no-scrollbar flex-1">
+                    </div>
+                </section>
+            </div>
+        </aside>
+
+        <div class="main-resizer-h collapse-left-bar flex items-center justify-start" id="resizer-main"
+            onmousedown="startResize('main')">
+            <button id="toggle-main-btn" onclick="event.stopPropagation(); toggleMainSidebar()"
+                class="ear-button rounded-r-md absolute left-0 z-50">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+        </div>
+
+        <section class="flex-1 panel-box rounded-xl p-0 flex h-full overflow-hidden relative bg-[#080c0a]">
+
+            <aside id="file-folder-sidebar"
+                class="bg-[#0b100e] h-full flex flex-col overflow-hidden flex-shrink-0 border-r border-geek-border"
+                style="width: 250px; opacity: 1;">
+
+                <div id="knowledge-panel" class="flex-1 p-3.5 flex flex-col overflow-hidden">
+                    <div
+                        class="text-sm font-bold font-mono tracking-wider mb-2.5 px-1 flex justify-between items-center">
+                        <span class="flex items-center">
+                            <i class="fas fa-folder-tree mr-2 text-amber-500 text-base"></i>
+                            <span class="text-gradient-knowledge">Workspace</span>
+                        </span>
+                        <div class="flex space-x-2 text-geek-muted">
+                            <i onclick="addFile('md')"
+                                class="fas fa-file-medical cursor-pointer hover:text-amber-400 transition text-sm"
+                                title="新建设定文本"></i>
+                            <i onclick="addFolder()"
+                                class="fas fa-folder-plus cursor-pointer hover:text-amber-400 transition text-sm"
+                                title="新建类目树"></i>
+                        </div>
+                    </div>
+                    <div id="file-tree" class="space-y-1.5 text-[13px] font-mono overflow-y-auto no-scrollbar"></div>
+                </div>
+
+                <div id="bookshelf-panel"
+                    class="h-1/2 p-3.5 flex flex-col overflow-hidden border-t border-geek-border bg-[#0c110f] relative">
+                    <div class="flex justify-between items-center mb-2.5 px-1">
+                        <div class="text-sm font-bold font-mono tracking-wider flex items-center">
+                            <i class="fas fa-cubes mr-2 text-indigo-400 text-base"></i>
+                            <span class="text-gradient-shelf">书架</span>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <i onclick="addNovel()"
+                                class="fas fa-plus text-xs text-indigo-400 cursor-pointer hover:text-indigo-300 transition"></i>
+                            <i id="fold-shelf-btn" onclick="toggleBookshelf()"
+                                class="fas fa-chevron-down text-xs text-geek-muted hover:text-indigo-400 cursor-pointer transition"></i>
+                        </div>
+                    </div>
+                    <div id="shelf-grid" class="grid grid-cols-2 gap-2.5 flex-1 overflow-y-auto no-scrollbar"></div>
+                </div>
+            </aside>
+
+            <div class="desktop-separator flex items-center justify-center relative" id="resizer-folder"
+                onmousedown="startResize('folder')">
+                <button id="toggle-sidebar-btn" onclick="event.stopPropagation(); toggleSidebar()"
+                    class="ear-button rounded-r-md absolute left-0 z-50 border-l-0">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 h-full flex flex-col overflow-hidden bg-[#0f1412]">
+                <div
+                    class="px-5 py-3 border-b border-geek-border flex justify-between items-center bg-[#0c110f] flex-shrink-0">
+                    <div id="file-breadcrumb" class="text-xs font-mono tracking-wide flex items-center">
+                        <i class="far fa-file-code mr-2 text-emerald-500 text-sm"></i> <span id="current-filename"
+                            class="text-white">第一章_黑暗森林.md</span>
+                        <span id="save-status"
+                            class="ml-4 text-[10px] opacity-0 text-lime-400 font-bold tracking-widest transition-opacity">●
+                            SUCCESS COMPILED</span>
+                    </div>
+
+                    <div class="flex items-center space-x-4">
+                        <div id="mode-tabs"
+                            class="flex bg-[#080c0a] border border-geek-border rounded-lg p-0.5 shadow-inner">
+                            <button id="tab-md" onclick="switchEditorMode('markdown')"
+                                class="px-3 py-1 text-xs font-mono font-bold rounded-md bg-[#16221b] text-emerald-400 border border-geek-lightBorder/50 shadow-sm transition">Markdown</button>
+                            <button id="tab-reading" onclick="switchEditorMode('reading')"
+                                class="px-3 py-1 text-xs font-mono font-bold rounded-md text-geek-muted transition hover:text-geek-text">Reader</button>
+                        </div>
+                        <button onclick="saveFile()" class="text-geek-muted hover:text-emerald-400 transition"><i
+                                id="save-icon" class="fas fa-save text-base"></i></button>
+                    </div>
+                </div>
+
+                <div class="flex-1 overflow-hidden relative" id="editor-container">
+                    <textarea id="editor-md"
+                        class="w-full h-full bg-transparent p-6 text-sm font-mono focus:outline-none resize-none text-[#b2c0b6] caret-emerald-500 leading-relaxed no-scrollbar"
+                        placeholder="# 开始编写高维宇宙架构 logic 大纲..."></textarea>
+                    <div id="editor-reading" class="hidden w-full h-full bg-[#080c0a] overflow-y-auto no-scrollbar"
+                        onscroll="syncReadingProgress(this)">
+                        <div id="reading-content" class="reading-mode-content"></div>
+                    </div>
+                </div>
+
+                <div class="resizer-v flex justify-center items-center relative" id="resizer-terminal"
+                    onmousedown="startResize('terminal')">
+                    <button id="toggle-term-btn" onclick="event.stopPropagation(); toggleTerminal()"
+                        class="w-10 h-4 bg-[#16221b] border border-geek-border rounded-b text-[9px] text-geek-muted flex items-center justify-center absolute -top-0.5 shadow-sm cursor-pointer hover:text-emerald-400 transition">
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                </div>
+
+                <section id="terminal-panel" class="bg-[#040605] flex flex-col overflow-hidden flex-shrink-0"
+                    style="height: 170px;">
+                    <div
+                        class="px-4 py-1.5 bg-[#080c0a] border-b border-geek-border flex items-center justify-between text-xs text-geek-muted flex-shrink-0 font-mono">
+                        <div><span class="text-emerald-400 font-bold mr-3"><i class="fas fa-terminal mr-1"></i>
+                                Terminal</span><span>Subshell Link Successful</span></div>
+                        <div class="text-[11px] text-emerald-500/80 font-bold"><i
+                                class="fas fa-check-circle mr-1"></i>Local LLM Ready</div>
+                    </div>
+                    <div class="flex-1 p-3 font-mono text-sm text-[#b2c0b6] overflow-y-auto no-scrollbar"
+                        id="terminal-screen">
+                        <div class="text-emerald-400">❯ <span class="text-indigo-400">~/StoryWorkshop</span> $ <span
+                                class="text-white">workspace-agent --status</span></div>
+                        <div class="text-geek-muted mt-1">[Engine] 高性能向量上下文数据库已装载。随时可以使用 AI 进行文本续写、高维设定推理和情节异常纠偏。</div>
+                        <div class="mt-2 flex items-center">
+                            <span class="text-emerald-400 mr-2">❯</span>
+                            <input type="text"
+                                class="flex-1 bg-transparent outline-none text-white caret-emerald-500 placeholder-geek-muted"
+                                placeholder="下达文学续写、大纲审查、一键调取历史 K 线生成量化报告指令...">
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /* ==================== 极客核心数据结构保护层 ==================== */
+        let state = {
+            todos: [
+                { id: 1, text: 'Fix: 修复 Ghostty 终端高级 Nerd Font 的多字节渲染断缝隙问题', completed: false },
+                { id: 2, text: 'Refactor: 考虑将当前的个人核心子模组全面迁移重构至 Tauri 2.0', completed: true },
+                { id: 3, text: 'Optimize: 深度调优 Starship prompt 自定义 TOML 配置从而消除冷启动延迟', completed: false },
+                { id: 4, text: 'Shopping: 在 618 平台大促期间对比并评估购入最新 Apple Watch 的价格优惠', completed: false }
+            ],
+            notes: [],          // 临时便签数据集合
+            activeNoteId: null, // 当前选中的高亮激活便签 ID
+            files: [
+                {
+                    id: 1, type: 'folder', name: '【量化开发与资产配置】', open: true, children: [
+                        { id: 2, type: 'file', name: '环境配置与终端模拟器.md', content: '# 量化开发环境高级配置指南\n\n## 1. 极客终端 (Terminal Choices)\n建议采用 **Ghostty** 或 **Warp** 以保障极致丝滑的本地命令排版吞吐率。\n\n## 2. 状态提示增强\n下挂 **Starship** 提示框架，并在全局 `~/.config/starship.toml` 中合理开启多模块缓存。' },
+                        { id: 3, type: 'file', name: 'Clash生态规则集.mrs', content: '# 专属网络规则分流集 (.mrs)\n- RULE-SET,https://fastlink.net/rules/clash-mi.mrs,PROXY\n- DOMAIN-SUFFIX,tradingview.local,DIRECT' }
+                    ]
+                },
+                {
+                    id: 4, type: 'folder', name: '【技术工程沉淀】', open: false, children: [
+                        { id: 5, type: 'file', name: 'Rust并发机制学习.md', content: '# Rust 异步高并发吞吐体系\n- 采用非阻塞免锁通道 (Lock-free Channel) 避免系统死锁。' }
+                    ]
+                },
+                { id: 6, type: 'file', name: '第一章_黑暗森林.md', content: '# 第一章：黑暗森林法则\n宇宙就是一座黑暗森林，每个文明都是带枪的猎人。像幽灵般潜行于林间，轻轻拨开挡道的树枝，竭力不让脚步发出一点儿声音，连呼吸都必须小心翼翼：他必须小心，因为林中到处都有与他一样潜行的猎人。如果他发现了别的生命，能做的只有一件事：开枪消灭之。' }
+            ],
+            novels: [
+                { id: 1, name: '赛博纪元：深空禁区.txt', progress: 45, author: '极客撰稿人', lastChapter: '第14章 矩阵安全觉醒' },
+                { id: 2, name: '量化风云：消失的K线.txt', progress: 92, author: '智子算法', lastChapter: '第88章 终极阈值归零' },
+                { id: 3, name: '黑暗森林绝地防线.txt', progress: 0, author: '刘慈欣', lastChapter: '全新未读' }
+            ],
+            currentFile: { name: '第一章_黑暗森林.md', mode: 'markdown' },
+            currentNovelId: 1
+        };
+
+        /* ==================== 物理轴高精算力拉伸模块 ==================== */
+        let activeResizer = null; let lastMainWidth = 310; let lastFolderWidth = 250; let lastTerminalHeight = 170;
+        function startResize(type) {
+            activeResizer = type; document.body.style.cursor = type === 'terminal' ? 'row-resize' : 'col-resize';
+            const elId = type === 'main' ? 'resizer-main' : (type === 'folder' ? 'resizer-folder' : 'resizer-terminal');
+            document.getElementById(elId).classList.add('active');
+        }
+
+        // 全局拖拽及拉伸鼠标状态解构
+        let activeSticker = null; let stickerOffsetX = 0; let stickerOffsetY = 0;
+        function handleGlobalMouseUp() {
+            if (activeResizer) {
+                document.getElementById('resizer-main').classList.remove('active');
+                document.getElementById('resizer-folder').classList.remove('active');
+                document.getElementById('resizer-terminal').classList.remove('active');
+                activeResizer = null; document.body.style.cursor = 'default';
+            }
+            if (activeSticker) { activeSticker = null; }
+        }
+
+        function handleGlobalMouseMove(e) {
+            // 侧边栏及终端拖拽拉伸
+            if (activeResizer) {
+                if (activeResizer === 'main') {
+                    const sidebar = document.getElementById('main-sidebar'); const newWidth = e.clientX - 12;
+                    if (newWidth > 200 && newWidth < 500) {
+                        sidebar.style.width = newWidth + 'px'; lastMainWidth = newWidth;
+                        if (!mainSidebarExpanded) { mainSidebarExpanded = true; document.getElementById('toggle-main-btn').innerHTML = '<i class="fas fa-chevron-left"></i>'; sidebar.style.opacity = '1'; sidebar.style.padding = '14px'; }
+                    }
+                } else if (activeResizer === 'folder') {
+                    const mainSidebar = document.getElementById('main-sidebar'); const folderSidebar = document.getElementById('file-folder-sidebar');
+                    const mainSidebarWidth = mainSidebar.getBoundingClientRect().width;
+                    const newWidth = e.clientX - mainSidebarWidth - 20;
+                    if (newWidth > 180 && newWidth < 500) {
+                        folderSidebar.style.width = newWidth + 'px'; lastFolderWidth = newWidth;
+                        if (!fileFolderExpanded) { fileFolderExpanded = true; document.getElementById('toggle-sidebar-btn').innerHTML = '<i class="fas fa-chevron-left"></i>'; folderSidebar.style.opacity = '1'; }
+                    }
+                } else if (activeResizer === 'terminal') {
+                    const termPanel = document.getElementById('terminal-panel'); const newHeight = window.innerHeight - e.clientY - 12;
+                    if (newHeight > 60 && newHeight < window.innerHeight * 0.7) {
+                        termPanel.style.height = newHeight + 'px'; lastTerminalHeight = newHeight;
+                        if (!terminalExpanded) { terminalExpanded = true; document.getElementById('toggle-term-btn').innerHTML = '<i class="fas fa-chevron-down"></i>'; termPanel.style.opacity = '1'; }
+                    }
+                }
+                return;
+            }
+
+            // 桌面贴纸无缝移动控制
+            if (activeSticker) {
+                const x = e.clientX - stickerOffsetX;
+                const y = e.clientY - stickerOffsetY;
+                activeSticker.style.left = `${Math.max(10, Math.min(window.innerWidth - 230, x))}px`;
+                activeSticker.style.top = `${Math.max(10, Math.min(window.innerHeight - 150, y))}px`;
+            }
+        }
+
+        // 旧残留接口兜底
+        function handleMouseMove(e) { handleGlobalMouseMove(e); }
+        function handleMouseUp() { handleGlobalMouseUp(); }
+
+        /* ==================== 区域双折叠控制器 ==================== */
+        let mainSidebarExpanded = true; let fileFolderExpanded = true; let shelfExpanded = true; let terminalExpanded = true;
+
+        function toggleMainSidebar() {
+            const sidebar = document.getElementById('main-sidebar'); const btn = document.getElementById('toggle-main-btn');
+            mainSidebarExpanded = !mainSidebarExpanded;
+            if (mainSidebarExpanded) { sidebar.style.width = lastMainWidth + 'px'; sidebar.style.opacity = '1'; sidebar.style.padding = '14px'; btn.innerHTML = '<i class="fas fa-chevron-left"></i>'; }
+            else { sidebar.style.width = '0px'; sidebar.style.opacity = '0'; sidebar.style.padding = '0px'; btn.innerHTML = '<i class="fas fa-chevron-right"></i>'; }
+        }
+        function toggleSidebar() {
+            const sidebar = document.getElementById('file-folder-sidebar'); const btn = document.getElementById('toggle-sidebar-btn');
+            fileFolderExpanded = !fileFolderExpanded;
+            if (fileFolderExpanded) { sidebar.style.width = lastFolderWidth + 'px'; sidebar.style.opacity = '1'; btn.innerHTML = '<i class="fas fa-chevron-left"></i>'; }
+            else { sidebar.style.width = '0px'; sidebar.style.opacity = '0'; btn.innerHTML = '<i class="fas fa-chevron-right"></i>'; }
+        }
+        function toggleBookshelf() {
+            const shelf = document.getElementById('bookshelf-panel'); const icon = document.getElementById('fold-shelf-btn');
+            shelfExpanded = !shelfExpanded; shelf.style.height = shelfExpanded ? '50%' : '42px'; icon.style.transform = shelfExpanded ? 'rotate(0deg)' : 'rotate(180deg)';
+        }
+        function toggleTerminal() {
+            const term = document.getElementById('terminal-panel'); const btn = document.getElementById('toggle-term-btn');
+            terminalExpanded = !terminalExpanded;
+            if (terminalExpanded) { term.style.height = lastTerminalHeight + 'px'; term.style.opacity = '1'; btn.innerHTML = '<i class="fas fa-chevron-down"></i>'; }
+            else { term.style.height = '0px'; term.style.opacity = '0'; btn.innerHTML = '<i class="fas fa-chevron-up"></i>'; }
+        }
+
+        /* ==================== 数据组装渲染层 ==================== */
+        function renderTodos() {
+            const list = document.getElementById('todo-list');
+            list.innerHTML = state.todos.map(t => `
+                <div class="flex items-start justify-between group bg-[#0f1412] p-2.5 rounded-lg border border-geek-border hover:border-emerald-500/40 hover:bg-[#131b18] transition">
+                    <div class="flex items-center space-x-2.5">
+                        <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTodo(${t.id})" class="w-4 h-4 rounded border-geek-border text-emerald-500 bg-[#080c0a] focus:ring-0 cursor-pointer">
+                        <span class="${t.completed ? 'line-through text-geek-muted font-normal' : 'text-[#b2c0b6] font-medium'}">${t.text}</span>
+                    </div>
+                    <i onclick="deleteTodo(${t.id})" class="fas fa-trash-alt text-xs text-geek-muted opacity-0 group-hover:opacity-100 cursor-pointer hover:text-red-400 transition pl-2 pt-0.5" title="移入垃圾桶"></i>
+                </div>
+            `).join('');
+        }
+
+        /* ==================== BUFFER 便签高级手风琴与独立贴纸交互层 ==================== */
+        function renderNotes() {
+            const list = document.getElementById('note-list');
+            list.innerHTML = state.notes.map(n => {
+                const isActive = n.id === state.activeNoteId;
+                return `
+                    <div onclick="selectNote(${n.id})" 
+                        class="flex flex-col group p-2.5 rounded-lg border cursor-pointer transition-all duration-200 ${isActive ? 'bg-[#131b18] border-emerald-500 shadow-[inset_0_0_8px_rgba(82,175,119,0.12)]' : 'bg-[#0f1412] border-geek-border hover:border-emerald-500/30'}">
+                        
+                        <div class="flex items-center justify-between w-full">
+                            <div class="flex items-center space-x-2 overflow-hidden flex-1 mr-2">
+                                <i class="fas fa-angle-right text-[11px] flex-shrink-0 ${isActive ? 'text-emerald-400 animate-pulse' : 'text-geek-muted'}"></i>
+                                <span class="font-mono text-xs text-[#b2c0b6] ${isActive ? 'text-emerald-400 font-bold' : ''} ${isActive ? '' : 'truncate'}">
+                                    ${isActive ? n.text.split('\n')[0] : n.text}
+                                </span>
+                            </div>
+                            
+                            <div class="flex items-center space-x-1.5 flex-shrink-0">
+                                <button onclick="event.stopPropagation(); createDesktopSticker(${n.id})" class="text-[11px] text-geek-muted hover:text-amber-400 transition-colors p-0.5" title="钉在桌面置顶展示">
+                                    <i class="fas fa-thumbtack"></i>
+                                </button>
+                                <button onclick="toggleNoteFold(event, ${n.id})" class="text-[10px] text-geek-muted hover:text-emerald-400 transition-colors p-0.5" title="展开/收起详情">
+                                    <i class="fas ${isActive ? 'fa-chevron-up text-emerald-500' : 'fa-chevron-down'}"></i>
+                                </button>
+                                <button onclick="event.stopPropagation(); deleteNote(${n.id})" class="text-xs text-geek-muted opacity-0 group-hover:opacity-100 hover:text-red-400 transition-opacity p-0.5" title="销毁便签">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        ${isActive ? `
+                            <div class="mt-2 pt-2 border-t border-geek-border/40 text-[12px] text-geek-text font-mono leading-relaxed break-all whitespace-pre-wrap">
+${n.text}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 高级贴纸沙盒实例化引擎
+        function createDesktopSticker(id) {
+            const note = state.notes.find(n => n.id === id);
+            if (!note) return;
+
+            // 移除已存在的同名贴纸，防止视图堆叠污染
+            const existing = document.getElementById(`sticker-node-${id}`);
+            if (existing) {
+                existing.style.transform = 'scale(1.05)';
+                setTimeout(() => existing.style.transform = 'scale(1)', 150);
+                return;
+            }
+
+            const canvas = document.getElementById('sticker-canvas');
+            const sticker = document.createElement('div');
+            sticker.id = `sticker-node-${id}`;
+            sticker.className = 'desktop-sticker rounded-xl p-3 flex flex-col pointer-events-auto transition-transform duration-150';
+
+            // 给予全屏幕正中央的初始散射随机位移偏置
+            const randomOffset = Math.floor(Math.random() * 60) - 30;
+            sticker.style.left = `${(window.innerWidth / 2) - 110 + randomOffset}px`;
+            sticker.style.top = `${(window.innerHeight / 2) - 70 + randomOffset}px`;
+
+            sticker.innerHTML = `
+                <div class="flex items-center justify-between pb-1.5 border-b border-geek-border select-none" onmousedown="startStickerDrag(event, ${id})">
+                    <div class="flex items-center space-x-1.5 text-[11px] font-mono text-emerald-400 font-bold">
+                        <i class="fas fa-thumbtack rotate-45 text-amber-400 text-[10px]"></i>
+                        <span>STICKER // PINNED</span>
+                    </div>
+                    <button onclick="closeSticker(${id})" class="text-geek-muted hover:text-red-400 transition-colors text-xs">
+                        <i class="fas fa-times-circle"></i>
+                    </button>
+                </div>
+                <textarea class="flex-1 w-full bg-transparent text-xs font-mono mt-2 text-[#b2c0b6] focus:outline-none resize-none leading-relaxed no-scrollbar" 
+                    oninput="syncStickerText(${id}, this.value)">${note.text}</textarea>
+            `;
+            canvas.appendChild(sticker);
+        }
+
+        function startStickerDrag(e, id) {
+            if (e.target.closest('button')) return; // 避开关闭按钮冲突
+            const el = document.getElementById(`sticker-node-${id}`);
+            if (!el) return;
+            activeSticker = el;
+            stickerOffsetX = e.clientX - el.offsetLeft;
+            stickerOffsetY = e.clientY - el.offsetTop;
+
+            // 将当前点击的贴纸提到最上层
+            const allStickers = document.querySelectorAll('.desktop-sticker');
+            allStickers.forEach(s => s.style.zIndex = '999');
+            el.style.zIndex = '1000';
+        }
+
+        function closeSticker(id) {
+            const el = document.getElementById(`sticker-node-${id}`);
+            if (el) el.remove();
+        }
+
+        function syncStickerText(id, newText) {
+            const note = state.notes.find(n => n.id === id);
+            if (note) {
+                note.text = newText;
+                saveNotesToLocalStorage();
+                renderNotes(); // 实时逆向同步主列表内容
+            }
+        }
+
+        function addNote() {
+            const input = document.getElementById('note-input');
+            if (!input.value.trim()) return;
+            const newId = Date.now();
+            state.notes.push({ id: newId, text: input.value.trim() });
+            state.activeNoteId = newId;
+            input.value = '';
+            saveNotesToLocalStorage();
+            renderNotes();
+        }
+
+        function deleteNote(id) {
+            state.notes = state.notes.filter(n => n.id !== id);
+            if (state.activeNoteId === id) {
+                state.activeNoteId = state.notes.length > 0 ? state.notes[state.notes.length - 1].id : null;
+            }
+            closeSticker(id); // 联动销毁对应的桌面贴纸
+            saveNotesToLocalStorage();
+            renderNotes();
+        }
+
+        function selectNote(id) {
+            state.activeNoteId = id;
+            saveNotesToLocalStorage();
+            renderNotes();
+        }
+
+        function toggleNoteFold(event, id) {
+            event.stopPropagation();
+            if (state.activeNoteId === id) {
+                state.activeNoteId = null;
+            } else {
+                state.activeNoteId = id;
+            }
+            saveNotesToLocalStorage();
+            renderNotes();
+        }
+
+        function resetNoteStatus() {
+            state.notes = [
+                { id: 101, text: '架构思路：\n前端全面迁移至 Tauri 2.0 框架。重构后，需要在 Rust 核心层抽象出一个专职处理历史 K 线回测的无锁非阻塞高吞吐数据信道 (Lock-free Channel)，规避前端卡死。' },
+                { id: 102, text: '网络分流规则：\nClash Mi 边缘生态规则集解构完成。下一步针对本地沙盒调试环境下的 tradingview.local 域名，全局下发高优先级 DIRECT 分流标签。' },
+                { id: 103, text: '终端提示调优：\nStarship.toml 配置文件优化。在窄屏模式下，隐式缩写 Python 虚拟环境名称后缀，彻底解决终端提示符意外折行断层的问题。' }
+            ];
+            state.activeNoteId = 101;
+
+            // 清理遗留的老旧贴纸
+            const canvas = document.getElementById('sticker-canvas');
+            if (canvas) canvas.innerHTML = '';
+
+            saveNotesToLocalStorage();
+            renderNotes();
+        }
+
+        function saveNotesToLocalStorage() {
+            localStorage.setItem('mac26_accordion_notes_data', JSON.stringify(state.notes));
+            localStorage.setItem('mac26_accordion_notes_active_id', state.activeNoteId);
+        }
+
+        function loadScratchpad() {
+            const savedNotes = localStorage.getItem('mac26_accordion_notes_data');
+            const savedActiveId = localStorage.getItem('mac26_accordion_notes_active_id');
+            if (savedNotes) {
+                state.notes = JSON.parse(savedNotes);
+                state.activeNoteId = (savedActiveId && savedActiveId !== "null") ? parseInt(savedActiveId) : null;
+            } else {
+                resetNoteStatus();
+            }
+            renderNotes();
+        }
+
+        /* ==================== 设定集文件树、Repo渲染层 ==================== */
+        function renderFileTree() {
+            const tree = document.getElementById('file-tree');
+            const renderNodes = (nodes, depth = 0) => nodes.map(n => {
+                const padding = depth * 14;
+                if (n.type === 'folder') {
+                    return `
+                        <div class="space-y-1">
+                            <div class="flex items-center justify-between group hover:bg-[#16221b]/60 rounded-lg py-1 px-1.5 cursor-pointer" style="padding-left: ${padding}px">
+                                <div onclick="toggleFolder(${n.id})" class="flex items-center space-x-2 text-geek-muted">
+                                    <i class="fas fa-chevron-${n.open ? 'down' : 'right'} text-[8px]"></i>
+                                    <i class="fas fa-folder text-amber-500/80 text-sm"></i>
+                                    <span class="font-bold text-[#b2c0b6]">${n.name}</span>
+                                </div>
+                                <i onclick="deleteFile(${n.id})" class="fas fa-minus-square text-xs text-geek-muted opacity-0 group-hover:opacity-100 hover:text-red-400 transition"></i>
+                            </div>
+                            <div class="${n.open ? '' : 'hidden'}">${renderNodes(n.children, depth + 1)}</div>
+                        </div>
+                    `;
+                }
+                return `
+                    <div onclick="loadFile('${n.name}', '${n.content.replace(/'/g, "\\'")}')" class="flex items-center justify-between group py-1.5 px-2 rounded-lg cursor-pointer ${state.currentFile.name === n.name ? 'text-emerald-400 bg-[#16221b]' + ' font-bold border-l-4 border-emerald-500 pl-1' : 'text-geek-text hover:bg-[#0f1412]'}" style="padding-left: ${padding + 16}px">
+                        <div class="flex items-center space-x-2">
+                            <i class="fab fa-markdown ${state.currentFile.name === n.name ? 'text-emerald-400' : 'text-geek-muted'} text-sm"></i>
+                            <span class="truncate">${n.name}</span>
+                        </div>
+                        <i onclick="deleteFile(${n.id})" class="fas fa-trash-alt text-[11px] text-geek-muted opacity-0 group-hover:opacity-100 hover:text-red-400 transition"></i>
+                    </div>
+                `;
+            }).join('');
+            tree.innerHTML = renderNodes(state.files);
+        }
+
+        function renderBookshelf() {
+            const grid = document.getElementById('shelf-grid');
+            grid.innerHTML = state.novels.map(n => `
+                <div class="bg-[#0f1412] p-2.5 rounded-xl border border-geek-border hover:border-indigo-500/60 hover:bg-[#131b18] hover:shadow-2xl transition flex flex-col justify-between aspect-[4/3] group relative cursor-pointer" onclick="openNovel(${n.id})">
+                    <div class="flex items-start justify-between">
+                        <div class="w-6 h-8 bg-[#16221b] border border-geek-border rounded-md flex items-center justify-center text-indigo-400"><i class="fas fa-cube text-xs"></i></div>
+                        <span class="text-xs text-indigo-400 font-extrabold font-mono bg-[#16221b] px-1 rounded" id="progress-val-${n.id}">${n.progress}%</span>
+                    </div>
+                    <div class="mt-1">
+                        <div class="text-[13px] font-bold text-[#b2c0b6] truncate">${n.name}</div>
+                        <div class="text-[11px] text-geek-muted font-medium truncate">${n.lastChapter}</div>
+                    </div>
+                    <i onclick="event.stopPropagation(); deleteNovel(${n.id})" class="fas fa-times-circle absolute -top-1 -right-1 text-red-500 bg-[#0f1412] rounded-full hidden group-hover:block text-xs"></i>
+                </div>
+            `).join('') + `
+                <div onclick="addNovel()" class="border-2 border-dashed border-geek-border rounded-xl flex flex-col items-center justify-center aspect-[4/3] text-geek-muted hover:border-indigo-500 hover:text-indigo-400 transition cursor-pointer bg-[#080c0a]/40">
+                    <i class="fas fa-plus-square text-base mb-1"></i><span class="text-xs font-mono font-bold">add_repo()</span>
+                </div>
+            `;
+        }
+
+        /* ==================== 核心事件交互管理 ==================== */
+        function addTodo() { const input = document.getElementById('todo-input'); if (!input.value) return; state.todos.push({ id: Date.now(), text: input.value, completed: false }); input.value = ''; renderTodos(); }
+        function toggleTodo(id) { const todo = state.todos.find(t => t.id === id); if (todo) todo.completed = !todo.completed; renderTodos(); }
+        function deleteTodo(id) { state.todos = state.todos.filter(t => t.id !== id); renderTodos(); }
+        function resetTodoStatus() { state.todos.forEach(t => t.completed = false); renderTodos(); }
+        function toggleFolder(id) { const toggle = (nodes) => nodes.forEach(n => { if (n.id === id) n.open = !n.open; if (n.children) toggle(n.children); }); toggle(state.files); renderFileTree(); }
+        function addFile(ext) { const name = prompt('设定文件重命名:', '核心设定.md'); if (!name) return; state.files.push({ id: Date.now(), type: 'file', name: name, content: '# ' + name + '\n在此编辑并同步你的全新量子笔记...' }); renderFileTree(); }
+        function addFolder() { const name = prompt('设定类目树名称:', '新树枝类目'); if (!name) return; state.files.push({ id: Date.now(), type: 'folder', name: name, open: true, children: [] }); renderFileTree(); }
+        function deleteFile(id) { const del = (nodes) => { const idx = nodes.findIndex(n => n.id === id); if (idx > -1) { nodes.splice(idx, 1); return true; } return nodes.some(n => n.children ? del(n.children) : false); }; del(state.files); renderFileTree(); }
+        function loadFile(name, content) { state.currentFile.name = name; document.getElementById('current-filename').textContent = name; document.getElementById('editor-md').value = content; switchEditorMode('markdown'); renderFileTree(); document.getElementById('editor-md').focus(); }
+
+        function openNovel(id) {
+            const novel = state.novels.find(n => n.id === id); if (!novel) return;
+            state.currentFile.name = novel.name; document.getElementById('current-filename').textContent = novel.name;
+            document.getElementById('reading-content').innerHTML = `
+                <h1 class="text-2xl font-mono font-bold mb-6 text-white">${novel.name}</h1>
+                <p class="mb-4 text-xs font-mono text-emerald-400 bg-[#16221b] p-2 rounded">Compile Success // Progress: ${novel.progress}% // Target: ${novel.lastChapter}</p>
+                <p class="mb-5 leading-9 text-[#b2c0b6]">那一夜，强烈的球状闪电划过基地的上空，留下的并不是焦黑的废墟，而是拓展了整个微观量子态的广阔边疆。算法在闪烁，K线在无声地蔓延，这不再是一场单纯的金融或技术博弈，而是一次对基础物理法则的暴力改写。</p>
+            `;
+            switchEditorMode('reading'); document.getElementById('editor-reading').focus();
+        }
+        function addNovel() { const name = prompt('挂载新代码库库名:', '流浪地球.txt'); if (!name) return; state.novels.push({ id: Date.now(), name: name, progress: 0, author: '极客核心', lastChapter: '未构建' }); renderBookshelf(); }
+        function deleteNovel(id) { state.novels = state.novels.filter(n => n.id !== id); renderBookshelf(); }
+        function syncReadingProgress(el) { const progress = Math.floor((el.scrollTop / (el.scrollHeight - el.clientHeight)) * 100); const novel = state.novels.find(n => n.id === state.currentNovelId); if (novel && !isNaN(progress)) { novel.progress = progress; const badge = document.getElementById(`progress-val-${novel.id}`); if (badge) badge.textContent = progress + '%'; } }
+        function saveFile() { const icon = document.getElementById('save-icon'); const status = document.getElementById('save-status'); icon.classList.add('save-active'); status.style.opacity = '1'; setTimeout(() => { icon.classList.remove('save-active'); status.style.opacity = '0'; }, 1200); }
+
+        function switchEditorMode(mode) {
+            const tabMd = document.getElementById('tab-md'); const tabRd = document.getElementById('tab-reading');
+            const editorMd = document.getElementById('editor-md'); const editorRd = document.getElementById('editor-reading');
+            if (mode === 'markdown') {
+                tabMd.className = 'px-3 py-1 text-xs font-mono font-bold rounded-md bg-[#16221b] text-emerald-400 border border-geek-lightBorder/50 shadow-sm transition'; tabRd.className = 'px-3 py-1 text-xs font-mono font-bold rounded-md text-geek-muted transition hover:text-geek-text';
+                editorMd.classList.remove('hidden'); editorRd.classList.add('hidden');
+            } else {
+                tabRd.className = 'px-3 py-1 text-xs font-mono font-bold rounded-md bg-[#16221b] text-emerald-400 border border-geek-lightBorder/50 shadow-sm transition'; tabMd.className = 'px-3 py-1 text-xs font-mono font-bold rounded-md text-geek-muted transition hover:text-geek-text';
+                editorRd.classList.remove('hidden'); editorMd.classList.add('hidden');
+            }
+        }
+
+        document.getElementById('todo-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') addTodo(); });
+        document.getElementById('note-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') addNote(); });
+
+        window.onload = () => { renderTodos(); loadScratchpad(); renderFileTree(); renderBookshelf(); loadFile('第一章_黑暗森林.md', state.files[2].content); };
+    </script>
+</body>
+
+</html>

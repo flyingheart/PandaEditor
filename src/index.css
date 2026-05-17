@@ -1,0 +1,172 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Fira Code', 'SF Mono', Consolas, monospace;
+  background-color: #080c0a;
+  color: #b2c0b6;
+}
+
+/* 拖动区域内的按钮不拦截拖动 */
+header button,
+header [role="button"] {
+  -webkit-app-region: no-drag;
+}
+
+header {
+  -webkit-app-region: drag;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.panel-box {
+  background: #0f1412;
+  border: 1px solid #16221b;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.left-container-box {
+  border: 1px solid #16221b;
+  background: #0c110f;
+  box-shadow: 5px 0 25px rgba(0, 0, 0, 0.7);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, padding 0.3s ease;
+}
+
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, white 8%, white 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, white 8%, white 92%, transparent);
+}
+
+.main-resizer-h {
+  width: 7px;
+  background: linear-gradient(to bottom, #080c0a, #16221b, #080c0a);
+  border-right: 1px solid #16221b;
+  cursor: col-resize;
+  transition: all 0.2s;
+  z-index: 50;
+  position: relative;
+}
+
+.main-resizer-h:hover,
+.main-resizer-h.active {
+  background: #52af77;
+  box-shadow: 0 0 10px rgba(82, 175, 119, 0.6);
+}
+
+.desktop-separator {
+  width: 7px;
+  background: linear-gradient(to bottom, #080c0a, #16221b, #080c0a);
+  border-left: 1px solid #16221b;
+  border-right: 1px solid #0f1412;
+  cursor: col-resize;
+  transition: all 0.2s;
+  z-index: 50;
+}
+
+.desktop-separator:hover,
+.desktop-separator.active {
+  background: #52af77;
+  box-shadow: 0 0 10px rgba(82, 175, 119, 0.6);
+}
+
+.ear-button {
+  width: 16px;
+  height: 46px;
+  background: #0f1412;
+  border: 1px solid #16221b;
+  color: #596b60;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 4px 0 15px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.ear-button:hover {
+  color: #52af77;
+  background: #16221b;
+  border-color: #52af77;
+}
+
+.resizer-v {
+  height: 6px;
+  cursor: row-resize;
+  background: #16221b;
+  border-top: 1px solid #23352b;
+  transition: background 0.2s;
+  z-index: 50;
+}
+
+.resizer-v:hover,
+.resizer-v.active {
+  background: #52af77;
+  box-shadow: 0 0 10px rgba(82, 175, 119, 0.4);
+}
+
+.text-gradient-todo {
+  background: linear-gradient(135deg, #52af77, #76ce93);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-rss {
+  background: linear-gradient(135deg, #52af77, #86dfaa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-knowledge {
+  background: linear-gradient(135deg, #e5ad53, #c5933a);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-shelf {
+  background: linear-gradient(135deg, #a78bfa, #818cf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-gradient-marquee {
+  background: linear-gradient(90deg, #52af77, #a3e277, #b2c0b6, #52af77);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.reading-mode-content {
+  font-family: "Fira Code", "Consolas", "Source Han Serif SC", serif;
+  font-size: 17px;
+  line-height: 2.0;
+  color: #b2c0b6;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 40px 20px;
+}
+
+/* 独立置顶贴纸高级层级架构样式 */
+.desktop-sticker {
+  position: absolute;
+  width: 220px;
+  min-height: 140px;
+  background: #131b18;
+  border: 1px solid #52af77;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  z-index: 999;
+  cursor: move;
+}

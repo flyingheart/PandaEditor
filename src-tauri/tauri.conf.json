@@ -1,0 +1,28 @@
+{
+  "$schema": "https://schema.tauri.app/config/2.0",
+  "productName": "PandaEditor",
+  "version": "1.0.0",
+  "identifier": "com.pandaeditor.app",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build",
+    "devUrl": "http://localhost:5173"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "PandaEditor",
+        "width": 1200,
+        "height": 800,
+        "resizable": true,
+        "minWidth": 800,
+        "minHeight": 600,
+        "decorations": true,
+        "titleBarStyle": "Transparent",
+        "theme": "Dark",
+        "transparent": false
+      }
+    ]
+  }
+}
