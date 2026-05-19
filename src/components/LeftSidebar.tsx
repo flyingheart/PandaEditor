@@ -1,48 +1,47 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
+import { readJSON, writeJSON } from '../store'
+
+interface Todo {
+  id: number
+  text: string
+  completed: boolean
+}
 
 interface LeftSidebarProps {
   onCreateSticker: (noteId: number, text: string) => void
+  todos: Todo[]
+  onToggleTodo: (id: number) => void
+  onDeleteTodo: (id: number) => void
+  onAddTodo: (text: string) => void
 }
 
-function LeftSidebar({ onCreateSticker }: LeftSidebarProps) {
-  const [todos, setTodos] = useState([
-    { id: 1, text: 'Fix: 修复 Ghostty 终端高级 Nerd Font 的多字节渲染断缝隙问题', completed: false },
-    { id: 2, text: 'Refactor: 考虑将当前的个人核心子模组全面迁移重构至 Tauri 2.0', completed: true },
-    { id: 3, text: 'Optimize: 深度调优 Starship prompt 自定义 TOML 配置从而消除冷启动延迟', completed: false },
-    { id: 4, text: 'Shopping: 在 618 平台大促期间对比并评估购入最新 Apple Watch 的价格优惠', completed: false }
-  ])
+function LeftSidebar({ onCreateSticker, todos, onToggleTodo, onDeleteTodo, onAddTodo }: LeftSidebarProps) {
   
-  const [notes, setNotes] = useState([
-    { id: 101, text: '架构思路：\n前端全面迁移至 Tauri 2.0 框架。重构后，需要在 Rust 核心层抽象出一个专职处理历史 K 线回测的无锁非阻塞高吞吐数据信道 (Lock-free Channel)，规避前端卡死。' },
-    { id: 102, text: '网络分流规则：\nClash Mi 边缘生态规则集解构完成。下一步针对本地沙盒调试环境下的 tradingview.local 域名，全局下发高优先级 DIRECT 分流标签。' },
-    { id: 103, text: '终端提示调优：\nStarship.toml 配置文件优化。在窄屏模式下，隐式缩写 Python 虚拟环境名称后缀，彻底解决终端提示符意外折行断层的问题。' }
-  ])
+  const [notes, setNotes] = useState<{ id: number; text: string }[]>([])
   
-  const [activeNoteId, setActiveNoteId] = useState<number | null>(101)
+  const [activeNoteId, setActiveNoteId] = useState<number | null>(null)
+  const notesLoaded = useRef(false)
+
+  // Load notes from disk on startup
+  useEffect(() => {
+    readJSON<{ id: number; text: string }[]>('notes.json', []).then(data => {
+      setNotes(data)
+      notesLoaded.current = true
+    })
+  }, [])
+
+  // Persist notes on change
+  useEffect(() => {
+    if (!notesLoaded.current) return
+    writeJSON('notes.json', notes)
+  }, [notes])
   const [newTodo, setNewTodo] = useState('')
   const [newNote, setNewNote] = useState('')
 
-  const toggleTodo = (id: number) => {
-    setTodos(todos.map(t => t.id === id ? { ...t, completed: !t.completed } : t))
-  }
-
-  const deleteTodo = (id: number) => {
-    setTodos(todos.filter(t => t.id !== id))
-  }
-
   const addTodo = () => {
     if (!newTodo.trim()) return
-    setTodos([...todos, { id: Date.now(), text: newTodo.trim(), completed: false }])
+    onAddTodo(newTodo.trim())
     setNewTodo('')
-  }
-
-  const resetTodos = () => {
-    setTodos([
-      { id: 1, text: 'Fix: 修复 Ghostty 终端高级 Nerd Font 的多字节渲染断缝隙问题', completed: false },
-      { id: 2, text: 'Refactor: 考虑将当前的个人核心子模组全面迁移重构至 Tauri 2.0', completed: true },
-      { id: 3, text: 'Optimize: 深度调优 Starship prompt 自定义 TOML 配置从而消除冷启动延迟', completed: false },
-      { id: 4, text: 'Shopping: 在 618 平台大促期间对比并评估购入最新 Apple Watch 的价格优惠', completed: false }
-    ])
   }
 
   const addNote = () => {
@@ -73,24 +72,14 @@ function LeftSidebar({ onCreateSticker }: LeftSidebarProps) {
     }
   }
 
-  const resetNotes = () => {
-    setNotes([
-      { id: 101, text: '架构思路：\n前端全面迁移至 Tauri 2.0 框架。重构后，需要在 Rust 核心层抽象出一个专职处理历史 K 线回测的无锁非阻塞高吞吐数据信道 (Lock-free Channel)，规避前端卡死。' },
-      { id: 102, text: '网络分流规则：\nClash Mi 边缘生态规则集解构完成。下一步针对本地沙盒调试环境下的 tradingview.local 域名，全局下发高优先级 DIRECT 分流标签。' },
-      { id: 103, text: '终端提示调优：\nStarship.toml 配置文件优化。在窄屏模式下，隐式缩写 Python 虚拟环境名称后缀，彻底解决终端提示符意外折行断层的问题。' }
-    ])
-    setActiveNoteId(101)
-  }
-
   return (
     <div className="flex flex-col h-full space-y-4 w-full">
       <section className="flex-1 flex flex-col overflow-hidden">
-        <div className="flex justify-between items-center mb-2.5">
+        <div className="flex items-center mb-2.5">
           <h2 className="text-sm font-bold font-mono tracking-wider flex items-center">
             <i className="fas fa-terminal mr-2 text-emerald-500 text-base"></i>
             <span className="text-gradient-todo">ToDo</span>
           </h2>
-          <button onClick={resetTodos} className="text-xs font-mono text-geek-muted hover:text-emerald-400 transition">重置</button>
         </div>
         <div className="flex mb-2.5 shadow-sm">
           <input
@@ -98,7 +87,7 @@ function LeftSidebar({ onCreateSticker }: LeftSidebarProps) {
             type="text"
             value={newTodo}
             onChange={(e) => setNewTodo(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && addTodo()}
+            onKeyDown={(e) => e.key === 'Enter' && addTodo()}
             placeholder="输入待办 Flag 或下个核心情节..."
             className="flex-1 bg-[#0f1412] border border-geek-border rounded-l-md px-3 py-1.5 text-sm font-mono focus:outline-none focus:border-emerald-600 text-white placeholder-geek-muted"
           />
@@ -113,15 +102,15 @@ function LeftSidebar({ onCreateSticker }: LeftSidebarProps) {
                 <input
                   type="checkbox"
                   checked={t.completed}
-                  onChange={() => toggleTodo(t.id)}
-                  className="w-4 h-4 rounded border-geek-border text-emerald-500 bg-[#080c0a] focus:ring-0 cursor-pointer flex-shrink-0"
+                  onChange={() => onToggleTodo(t.id)}
+                  className="custom-checkbox"
                 />
                 <span className={`${t.completed ? 'line-through text-geek-muted font-normal' : 'text-[#b2c0b6] font-medium'} truncate`}>
                   {t.text}
                 </span>
               </div>
               <i
-                onClick={() => deleteTodo(t.id)}
+                onClick={() => onDeleteTodo(t.id)}
                 className="fas fa-trash-alt text-xs text-geek-muted opacity-0 group-hover:opacity-100 cursor-pointer hover:text-red-400 transition pl-2 pt-0.5"
                 title="移入垃圾桶"
               />
@@ -133,12 +122,11 @@ function LeftSidebar({ onCreateSticker }: LeftSidebarProps) {
       <div className="border-t border-geek-border/60 my-0.5"></div>
 
       <section className="flex-1 flex flex-col overflow-hidden">
-        <div className="flex justify-between items-center mb-2.5">
+        <div className="flex items-center mb-2.5">
           <h2 className="text-sm font-bold font-mono tracking-wider flex items-center">
             <i className="fas fa-sticky-note mr-2 text-emerald-500 text-base"></i>
             <span className="text-gradient-rss">便签</span>
           </h2>
-          <button onClick={resetNotes} className="text-xs font-mono text-geek-muted hover:text-emerald-400 transition">重置</button>
         </div>
         <div className="flex mb-2.5 shadow-sm">
           <input
@@ -146,7 +134,7 @@ function LeftSidebar({ onCreateSticker }: LeftSidebarProps) {
             type="text"
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && addNote()}
+            onKeyDown={(e) => e.key === 'Enter' && addNote()}
             placeholder="记录瞬时灵感、暂存逻辑树断点..."
             className="flex-1 bg-[#0f1412] border border-geek-border rounded-l-md px-3 py-1.5 text-sm font-mono focus:outline-none focus:border-emerald-600 text-white placeholder-geek-muted"
           />
