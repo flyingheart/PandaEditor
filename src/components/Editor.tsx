@@ -226,7 +226,7 @@ def fibonacci(n):
           <div id="file-breadcrumb" className="text-xs font-mono tracking-wide flex items-center">
             <i className="far fa-file-code mr-2 text-emerald-500 text-sm"></i>
             <span id="current-filename" className="text-white">
-              {currentFile ? currentFile.path.split('/').pop() : '第一章_黑暗森林.md'}
+              {currentFile ? currentFile.path.split('/').pop() : 'Markdown基础语法.md'}
             </span>
             <span id="save-status" className="ml-4 text-[10px] opacity-0 text-lime-400 font-bold tracking-widest transition-opacity">
               ● SUCCESS COMPILED

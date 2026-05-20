@@ -1,8 +1,10 @@
+
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use std::{fs, io::{Read, Seek, SeekFrom}, path::Path};
 use serde::Serialize;
+use tauri::Manager;
 
 // ── Chapter types ──
 
@@ -79,9 +81,8 @@ fn is_chapter_heading(line: &str) -> bool {
 }
 
 // ── Chapter scanning ──
-// Strategy: use the raw byte buffer to find \\n (0x0A) positions for exact
+// Strategy: use the raw byte buffer to find \n (0x0A) positions for exact
 // line-start byte offsets. Then scan the decoded text for chapter headings.
-// This is accurate for UTF-8 and GBK (both use 0x0A for newlines).
 
 #[tauri::command]
 async fn parse_chapters(path: String) -> Result<Vec<ChapterEntry>, String> {
@@ -101,7 +102,7 @@ async fn parse_chapters(path: String) -> Result<Vec<ChapterEntry>, String> {
     let text = (enc.decode)(&buffer[enc.bom_len..]);
     let byte_offset_base = enc.bom_len as u64;
 
-    // Find exact \\n byte positions in raw buffer (works for UTF-8 & GBK)
+    // Find exact \n byte positions in raw buffer (works for UTF-8 & GBK)
     let content_buf = &buffer[enc.bom_len..];
     let mut line_starts: Vec<u64> = vec![0u64];
     for (i, &b) in content_buf.iter().enumerate() {
@@ -188,6 +189,125 @@ async fn read_chapter(path: String, offset: u64, length: u64) -> Result<String, 
     Ok(text)
 }
 
+// ── Create Sticker Window ──
+
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+struct StickerData {
+    id: String,
+    title: String,
+    content: String,
+    x: f64,
+    y: f64,
+}
+
+#[tauri::command]
+async fn open_folder(path: String) -> Result<(), String> {
+    #[cfg(debug_assertions)]
+    println!("[打开文件夹] 路径: {}", path);
+    
+    #[cfg(target_os = "macos")]
+    {
+        use std::process::Command;
+        let status = Command::new("open")
+            .arg(&path)
+            .status()
+            .map_err(|e| format!("执行 open 命令失败: {}", e))?;
+        
+        if !status.success() {
+            return Err(format!("open 命令执行失败，退出代码: {:?}", status.code()));
+        }
+    }
+    
+    Ok(())
+}
+
+#[tauri::command]
+async fn create_sticker_window(app_handle: tauri::AppHandle, data: StickerData) -> Result<(), String> {
+    println!("正在创建便签窗口: {:?}", data);
+    
+    let window_label = format!("sticker-{}", data.id);
+    
+    // 检查窗口是否已存在
+    if let Some(_) = app_handle.get_webview_window(&window_label) {
+        return Err(format!("便签窗口已存在: {}", window_label));
+    }
+    
+    // 获取主窗口位置，计算便签窗口在主窗口中间位置
+    let (pos_x, pos_y) = if let Some(main_window) = app_handle.get_webview_window("main") {
+        if let Ok(main_pos) = main_window.outer_position() {
+            if let Ok(main_size) = main_window.outer_size() {
+                if let Ok(scale_factor) = main_window.scale_factor() {
+                    // 计算便签窗口在主窗口中间的位置
+                    let sticker_width = 300.0;
+                    let sticker_height = 350.0;
+                    let main_x = main_pos.x as f64 / scale_factor;
+                    let main_y = main_pos.y as f64 / scale_factor;
+                    let main_width = main_size.width as f64 / scale_factor;
+                    let main_height = main_size.height as f64 / scale_factor;
+                    let x = main_x + (main_width - sticker_width) / 2.0;
+                    let y = main_y + (main_height - sticker_height) / 2.0;
+                    (x, y)
+                } else {
+                    (100.0, 100.0)
+                }
+            } else {
+                (100.0, 100.0)
+            }
+        } else {
+            (100.0, 100.0)
+        }
+    } else {
+        (100.0, 100.0)
+    };
+    
+    // 构建带参数的 URL
+    let encoded_title = urlencoding::encode(&data.title);
+    let encoded_content = urlencoding::encode(&data.content);
+    let url = format!("sticker.html?id={}&title={}&content={}", 
+                     data.id, encoded_title, encoded_content);
+    
+    // 创建便签窗口 - 用系统标题栏确保可靠
+    let window_builder = tauri::WebviewWindowBuilder::new(
+        &app_handle,
+        &window_label,
+        tauri::WebviewUrl::App(url.into())
+    )
+    .title(&data.title)
+    .inner_size(300.0, 350.0)
+    .position(pos_x, pos_y)
+    .decorations(true)
+    .always_on_top(true)
+    .resizable(false)
+    .title_bar_style(tauri::TitleBarStyle::Transparent)
+    .skip_taskbar(true)
+    .minimizable(false);
+    
+    // macOS 特定：设置窗口为辅助窗口（不在程序坞显示）
+    #[cfg(target_os = "macos")]
+    let window_builder = window_builder
+        .visible_on_all_workspaces(true)
+        .focused(false);
+    
+    let _window = window_builder
+        .build()
+        .map_err(|e| {
+            println!("创建窗口失败: {:?}", e);
+            format!("创建便签窗口失败: {}", e)
+        })?;
+
+    println!("便签窗口创建成功!");
+    Ok(())
+}
+
+#[tauri::command]
+async fn close_sticker_window(app_handle: tauri::AppHandle, id: String) -> Result<(), String> {
+    let window_label = format!("sticker-{}", id);
+    if let Some(window) = app_handle.get_webview_window(&window_label) {
+        window.close().map_err(|e| format!("关闭便签窗口失败: {}", e))?;
+    }
+    Ok(())
+}
+
 // ── Copy file (existing) ──
 
 #[tauri::command]
@@ -210,11 +330,24 @@ async fn copy_file(src: String, dest: String) -> Result<u64, String> {
 
 #[tauri::command]
 async fn create_file(path: String) -> Result<(), String> {
+    println!("[create_file] 收到请求, path: {}", path);
     let file_path = std::path::Path::new(&path);
+    println!("[create_file] 文件路径: {:?}", file_path);
+    
     if let Some(parent) = file_path.parent() {
-        fs::create_dir_all(parent).map_err(|e| format!("创建目录失败: {}", e))?;
+        println!("[create_file] 父目录: {:?}", parent);
+        fs::create_dir_all(parent).map_err(|e| {
+            println!("[create_file] 创建父目录失败: {}", e);
+            format!("创建目录失败: {}", e)
+        })?;
     }
-    fs::write(file_path, "").map_err(|e| format!("创建文件失败: {}", e))?;
+    
+    fs::write(file_path, "").map_err(|e| {
+        println!("[create_file] 写入文件失败: {}", e);
+        format!("创建文件失败: {}", e)
+    })?;
+    
+    println!("[create_file] 文件创建成功");
     Ok(())
 }
 
@@ -222,8 +355,19 @@ async fn create_file(path: String) -> Result<(), String> {
 
 #[tauri::command]
 async fn create_dir(path: String) -> Result<(), String> {
-    fs::create_dir_all(std::path::Path::new(&path)).map_err(|e| format!("创建目录失败: {}", e))
+    println!("[create_dir] 收到请求, path: {}", path);
+    let dir_path = std::path::Path::new(&path);
+    println!("[create_dir] 目录路径: {:?}", dir_path);
+    
+    fs::create_dir_all(dir_path).map_err(|e| {
+        println!("[create_dir] 创建目录失败: {}", e);
+        format!("创建目录失败: {}", e)
+    })?;
+    
+    println!("[create_dir] 目录创建成功");
+    Ok(())
 }
+
 // ── Read file preview (existing) ──
 
 #[tauri::command]
@@ -265,15 +409,121 @@ async fn read_file_preview(path: String, max_bytes: Option<u32>) -> Result<Strin
 
 fn main() {
     tauri::Builder::default()
+        .setup(|app| {
+            // 1. 初始化 AppData 目录
+            let app_data_dir = app.path().app_data_dir()?;
+            
+            #[cfg(debug_assertions)]
+            println!("[初始化] AppData 目录: {:?}", app_data_dir);
+            
+            if !app_data_dir.exists() {
+                #[cfg(debug_assertions)]
+                println!("[初始化] 正在创建 AppData 目录...");
+                
+                fs::create_dir_all(&app_data_dir)?;
+                
+                #[cfg(debug_assertions)]
+                println!("[初始化] AppData 目录创建成功!");
+            } else {
+                #[cfg(debug_assertions)]
+                println!("[初始化] AppData 目录已存在");
+            }
+            
+            // 2. 初始化 Documents/PandaEditor 目录
+            let home_dir = app.path().home_dir()?;
+            let panda_editor_dir = home_dir.join("Documents").join("PandaEditor");
+            
+            #[cfg(debug_assertions)]
+            println!("[初始化] PandaEditor 目录: {:?}", panda_editor_dir);
+            
+            if !panda_editor_dir.exists() {
+                #[cfg(debug_assertions)]
+                println!("[初始化] 正在创建 PandaEditor 目录...");
+                
+                fs::create_dir_all(&panda_editor_dir)?;
+                
+                #[cfg(debug_assertions)]
+                println!("[初始化] PandaEditor 目录创建成功!");
+            } else {
+                #[cfg(debug_assertions)]
+                println!("[初始化] PandaEditor 目录已存在");
+            }
+            
+            // 3. 初始化 workspace 子目录
+            let workspace_dir = panda_editor_dir.join("workspace");
+            if !workspace_dir.exists() {
+                #[cfg(debug_assertions)]
+                println!("[初始化] 正在创建 workspace 目录...");
+                fs::create_dir_all(&workspace_dir)?;
+                #[cfg(debug_assertions)]
+                println!("[初始化] workspace 目录创建成功!");
+            } else {
+                #[cfg(debug_assertions)]
+                println!("[初始化] workspace 目录已存在");
+            }
+            
+            // 4. 初始化 shelf 子目录
+            let shelf_dir = panda_editor_dir.join("shelf");
+            if !shelf_dir.exists() {
+                #[cfg(debug_assertions)]
+                println!("[初始化] 正在创建 shelf 目录...");
+                fs::create_dir_all(&shelf_dir)?;
+                #[cfg(debug_assertions)]
+                println!("[初始化] shelf 目录创建成功!");
+            } else {
+                #[cfg(debug_assertions)]
+                println!("[初始化] shelf 目录已存在");
+            }
+            
+            Ok(())
+        })
+        .on_window_event(|_window, event| {
+            match event {
+                tauri::WindowEvent::CloseRequested { .. } => {
+                    #[cfg(debug_assertions)]
+                    println!("[窗口事件] 主窗口关闭请求");
+                }
+                _ => {}
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             copy_file,
             read_file_preview,
             parse_chapters,
             create_file,
-            create_dir,            read_chapter,
+            create_dir,
+            read_chapter,
+            create_sticker_window,
+            close_sticker_window,
+            open_folder,
         ])
         .plugin(tauri_plugin_fs::init())
         .plugin(tauri_plugin_dialog::init())
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|app, event| {
+            match event {
+                tauri::RunEvent::Ready => {
+                    #[cfg(debug_assertions)]
+                    println!("[应用事件] 应用已就绪");
+                }
+                tauri::RunEvent::ExitRequested { api, .. } => {
+                    #[cfg(debug_assertions)]
+                    println!("[应用事件] 退出请求");
+                    api.prevent_exit();
+                }
+                #[cfg(target_os = "macos")]
+                tauri::RunEvent::Reopen { .. } => {
+                    #[cfg(debug_assertions)]
+                    println!("[应用事件] 重新打开应用");
+                    if let Some(window) = app.get_webview_window("main") {
+                        // 无论是否有其他可见窗口，都尝试取消主窗口的最小化并聚焦
+                        let _ = window.unminimize();
+                        let _ = window.show();
+                        let _ = window.set_focus();
+                    }
+                }
+                _ => {}
+            }
+        });
 }

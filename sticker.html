@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>便签</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            width: 100%;
+            height: 100vh;
+            background: rgba(26, 37, 32, 0.5);
+            /* border: 1px solid #52af77; */
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(82, 175, 119, 0.15);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: 'Fira Code', 'SF Mono', Consolas, monospace;
+        }
+        .sticker-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            background: rgba(22, 34, 27, 0.8);
+            border-bottom: 1px solid #23352b;
+            cursor: move;
+            -webkit-app-region: drag;
+            user-select: none;
+        }
+        .sticker-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #76ce93;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            max-width: 80%;
+        }
+        .sticker-close {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            border: none;
+            color: #6b8572;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s;
+            -webkit-app-region: no-drag;
+        }
+        .sticker-close:hover {
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+        .sticker-content {
+            flex: 1;
+            padding: 12px;
+            background: #0c110f;
+            overflow-y: auto;
+        }
+        .sticker-content pre {
+            margin: 0;
+            font-family: 'Fira Code', 'SF Mono', Consolas, monospace;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #b2c0b6;
+            /* color: #043214; */
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="sticker-header">
+        <span class="sticker-title" id="stickerTitle">便签</span>
+        <!-- <button class="sticker-close" id="closeBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+        </button> -->
+    </div>
+    <div class="sticker-content">
+        <pre id="stickerContent">便签内容</pre>
+    </div>
+    <script>
+        // 获取 URL 参数
+        const params = new URLSearchParams(window.location.search);
+        let stickerId = params.get('id');
+        let stickerTitle = params.get('title') || '便签';
+        let stickerContent = params.get('content') || '';
+        
+        if (stickerTitle) {
+            document.getElementById('stickerTitle').textContent = decodeURIComponent(stickerTitle);
+        }
+        if (stickerContent) {
+            document.getElementById('stickerContent').textContent = decodeURIComponent(stickerContent);
+        }
+        
+        document.getElementById('closeBtn').addEventListener('click', function() {
+            if (window.__TAURI__) {
+                const { invoke } = window.__TAURI__.core;
+                if (stickerId) {
+                    invoke('close_sticker_window', { id: stickerId });
+                }
+            } else {
+                window.close();
+            }
+        });
+    </script>
+</body>
+</html>

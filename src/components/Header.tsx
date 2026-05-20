@@ -1,10 +1,10 @@
 interface HeaderProps {
-  uncompletedTodos: { id: number; text: string; completed: boolean }[]
+  uncompletedTodos: { id: number; title: string; content: string; completed: boolean }[]
 }
 
 function Header({ uncompletedTodos }: HeaderProps) {
   const items = uncompletedTodos.length > 0
-    ? uncompletedTodos.map(t => `☐ ${t.text}`)
+    ? uncompletedTodos.map(t => `☐ ${t.title}`)
     : ['✓ 所有任务已完成']
 
   return (

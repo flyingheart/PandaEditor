@@ -467,3 +467,83 @@ header {
   outline: none;
   box-shadow: 0 0 0 2px rgba(82, 175, 119, 0.2);
 }
+
+/* Sticker 窗口样式 */
+.sticker-container {
+  width: 100%;
+  height: 100vh;
+  background: linear-gradient(145deg, #1a2520, #0f1613);
+  border: 1px solid #52af77;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(82, 175, 119, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  cursor: move;
+}
+
+.sticker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: rgba(22, 34, 27, 0.8);
+  border-bottom: 1px solid #23352b;
+  cursor: move;
+}
+
+.sticker-title {
+  font-size: 13px;
+  font-weight: bold;
+  color: #76ce93;
+  font-family: 'Fira Code', 'SF Mono', Consolas, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 70%;
+}
+
+.sticker-close {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: #6b8572;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all 0.2s;
+}
+
+.sticker-close:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+.sticker-content {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+.sticker-content pre {
+  margin: 0;
+  font-family: 'Fira Code', 'SF Mono', Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #b2c0b6;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.sticker-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  color: #596b60;
+  font-family: 'Fira Code', 'SF Mono', Consolas, monospace;
+  font-size: 12px;
+}

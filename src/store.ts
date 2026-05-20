@@ -16,8 +16,6 @@ export async function readJSON<T>(filename: string, fallback: T): Promise<T> {
 
 export async function writeJSON<T>(filename: string, data: T): Promise<void> {
   try {
-    // Ensure AppData directory exists
-    await mkdir('.', { baseDir: BaseDirectory.AppData, recursive: true }).catch(() => {})
     await writeTextFile(filename, JSON.stringify(data, null, 2), { baseDir: BaseDirectory.AppData })
   } catch (e) {
     console.error(`写入 ${filename} 失败:`, e)

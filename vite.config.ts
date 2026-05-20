@@ -9,4 +9,12 @@ export default defineConfig({
       '@': resolve(__dirname, 'src'),
     },
   },
+  build: {
+    rollupOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        sticker: resolve(__dirname, 'sticker.html'),
+      },
+    },
+  },
 })
