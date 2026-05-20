@@ -2,9 +2,11 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use std::{fs, io::{Read, Seek, SeekFrom}, path::Path};
+use std::{fs, io::{Read, Seek, SeekFrom}, path::Path, sync::atomic::{AtomicBool, Ordering}};
 use serde::Serialize;
 use tauri::Manager;
+
+static CLOSE_BEHAVIOR: AtomicBool = AtomicBool::new(false); // false=退出, true=最小化
 
 // ── Chapter types ──
 
@@ -300,10 +302,31 @@ async fn create_sticker_window(app_handle: tauri::AppHandle, data: StickerData) 
 }
 
 #[tauri::command]
+async fn set_close_behavior(minimize: bool) -> Result<(), String> {
+    CLOSE_BEHAVIOR.store(minimize, Ordering::Relaxed);
+    #[cfg(debug_assertions)]
+    println!("[设置] 关闭行为: {}", if minimize { "最小化" } else { "退出" });
+    Ok(())
+}
+
+#[tauri::command]
 async fn close_sticker_window(app_handle: tauri::AppHandle, id: String) -> Result<(), String> {
     let window_label = format!("sticker-{}", id);
     if let Some(window) = app_handle.get_webview_window(&window_label) {
         window.close().map_err(|e| format!("关闭便签窗口失败: {}", e))?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn close_all_sticker_windows(app_handle: tauri::AppHandle) -> Result<(), String> {
+    #[cfg(debug_assertions)]
+    println!("[关闭] 关闭所有便签窗口");
+    for i in 1..=100 {
+        let label = format!("sticker-{}", i);
+        if let Some(sticker) = app_handle.get_webview_window(&label) {
+            let _ = sticker.close();
+        }
     }
     Ok(())
 }
@@ -477,13 +500,28 @@ fn main() {
             
             Ok(())
         })
-        .on_window_event(|_window, event| {
-            match event {
-                tauri::WindowEvent::CloseRequested { .. } => {
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if CLOSE_BEHAVIOR.load(Ordering::Relaxed) {
+                    // 最小化模式
                     #[cfg(debug_assertions)]
-                    println!("[窗口事件] 主窗口关闭请求");
+                    println!("[窗口事件] 最小化到程序坞");
+                    api.prevent_close();
+                    let _ = window.minimize();
+                } else {
+                    // 退出模式：关便签 → 退进程
+                    #[cfg(debug_assertions)]
+                    println!("[窗口事件] 退出程序");
+                    let app_handle = window.app_handle();
+                    for i in 1..=100 {
+                        let label = format!("sticker-{}", i);
+                        if let Some(sticker) = app_handle.get_webview_window(&label) {
+                            let _ = sticker.close();
+                        }
+                    }
+                    // 显式退出应用（macOS 关闭窗口不等同于退出）
+                    app_handle.exit(0);
                 }
-                _ => {}
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -495,6 +533,8 @@ fn main() {
             read_chapter,
             create_sticker_window,
             close_sticker_window,
+            close_all_sticker_windows,
+            set_close_behavior,
             open_folder,
         ])
         .plugin(tauri_plugin_fs::init())
@@ -507,10 +547,9 @@ fn main() {
                     #[cfg(debug_assertions)]
                     println!("[应用事件] 应用已就绪");
                 }
-                tauri::RunEvent::ExitRequested { api, .. } => {
+                tauri::RunEvent::ExitRequested { .. } => {
                     #[cfg(debug_assertions)]
                     println!("[应用事件] 退出请求");
-                    api.prevent_exit();
                 }
                 #[cfg(target_os = "macos")]
                 tauri::RunEvent::Reopen { .. } => {

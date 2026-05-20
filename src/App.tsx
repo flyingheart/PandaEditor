@@ -18,13 +18,15 @@ interface Preferences {
   folderSidebarWidth: number
   mainSidebarExpanded: boolean
   folderSidebarExpanded: boolean
+  closeBehavior: 'minimize' | 'exit'
 }
 
 const DEFAULT_PREFS: Preferences = {
   mainSidebarWidth: 250,
   folderSidebarWidth: 250,
   mainSidebarExpanded: true,
-  folderSidebarExpanded: true
+  folderSidebarExpanded: true,
+  closeBehavior: 'exit'
 }
 
 const DEFAULT_TODOS: Todo[] = []
@@ -41,6 +43,8 @@ function App() {
 
   const [todos, setTodos] = useState<Todo[]>([])
 
+  const [closeBehavior, setCloseBehavior] = useState<'minimize' | 'exit'>('exit')
+
   const dataLoaded = useRef(false)
 
   // Load all persisted data on startup
@@ -55,6 +59,9 @@ function App() {
       setFolderSidebarWidth(prefs.folderSidebarWidth)
       setMainSidebarExpanded(prefs.mainSidebarExpanded)
       setFolderSidebarExpanded(prefs.folderSidebarExpanded)
+      setCloseBehavior(prefs.closeBehavior)
+      // 同步后端关闭行为
+      invoke('set_close_behavior', { minimize: prefs.closeBehavior === 'minimize' })
       setTodos(savedTodos)
       dataLoaded.current = true
     })()
@@ -68,10 +75,11 @@ function App() {
       folderSidebarWidth,
       mainSidebarExpanded,
       folderSidebarExpanded,
+      closeBehavior,
     }
     writeJSON('preferences.json', prefs)
   }, [mainSidebarWidth, folderSidebarWidth,
-      mainSidebarExpanded, folderSidebarExpanded])
+      mainSidebarExpanded, folderSidebarExpanded, closeBehavior])
 
   // Save todos when they change
   useEffect(() => {
@@ -90,6 +98,11 @@ function App() {
   const addTodo = useCallback((title: string, content: string) => {
     if (!title.trim()) return
     setTodos(prev => [...prev, { id: Date.now(), title: title.trim(), content: content.trim(), completed: false }])
+  }, [])
+
+  const handleCloseBehaviorChange = useCallback((v: 'minimize' | 'exit') => {
+    setCloseBehavior(v)
+    invoke('set_close_behavior', { minimize: v === 'minimize' })
   }, [])
 
   const handleMouseUp = useCallback(() => {
@@ -186,7 +199,7 @@ function App() {
 
   return (
     <div className="h-screen flex flex-col bg-geek-bg overflow-hidden p-3 select-none" style={{ paddingTop: 'env(titlebar-area-height, 12px)' }}>
-      <Header uncompletedTodos={uncompletedTodos} />
+      <Header uncompletedTodos={uncompletedTodos} closeBehavior={closeBehavior} onCloseBehaviorChange={handleCloseBehaviorChange} />
       
       <div className="flex flex-1 space-x-0 h-[calc(100vh-70px)] overflow-hidden">
         <aside

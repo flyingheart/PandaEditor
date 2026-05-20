@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { listen } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
+import { PhysicalPosition } from '@tauri-apps/api/dpi'
 import './index.css'
 
 interface StickerData {
@@ -28,8 +29,7 @@ function StickerWindow() {
     // 窗口移动结束时保存位置
     const unlistenMove = listen('tauri://move', async () => {
       if (stickerData) {
-        const pos = await windowRef.current.outerPosition()
-        // 这里暂时不保存，需要时再实现
+        // 窗口位置变化记录，暂不持久化
       }
     })
 
@@ -59,7 +59,7 @@ function StickerWindow() {
     const deltaX = e.clientX - dragOffset.x
     const deltaY = e.clientY - dragOffset.y
     const currentPos = await windowRef.current.outerPosition()
-    await windowRef.current.setPosition(currentPos.x + deltaX, currentPos.y + deltaY)
+    await windowRef.current.setPosition(new PhysicalPosition(currentPos.x + deltaX, currentPos.y + deltaY))
     setDragOffset({ x: e.clientX, y: e.clientY })
   }
 

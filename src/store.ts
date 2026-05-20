@@ -1,5 +1,5 @@
 import { BaseDirectory } from '@tauri-apps/api/path'
-import { writeTextFile, readTextFile, exists, mkdir } from '@tauri-apps/plugin-fs'
+import { writeTextFile, readTextFile, exists } from '@tauri-apps/plugin-fs'
 
 export async function readJSON<T>(filename: string, fallback: T): Promise<T> {
   try {
